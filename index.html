@@ -1,375 +1,403 @@
-
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#081223">
-  <meta name="description" content="Trabajo final de Teoría de Comunicaciones II, Universidad Nacional de Piura. Comunicación digital OFDM 16-QAM mediante ESP32-S3 y Arduino UNO R4 WiFi, con análisis de BER y EVM.">
-  <title>OFDM 16-QAM · Trabajo Final | UNP</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OFDM LAB · Universidad Nacional de Piura</title>
+<meta name="description" content="Plataforma académica OFDM 16-QAM con canal emulado, estimación LS, ecualización ZF y curvas BER/EVM. Universidad Nacional de Piura">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <img src="escudo-unp.png" alt="Escudo de la Universidad Nacional de Piura" onerror="this.style.display='none';document.getElementById('seal-fallback').style.display='grid'">
-      <span id="seal-fallback" class="seal-fallback">UNP</span>
-      <div><b>UNIVERSIDAD NACIONAL<br>DE PIURA</b><small>INGENIERÍA ELECTRÓNICA<br>Y TELECOMUNICACIONES</small></div>
+<aside class="sidebar">
+  <div class="brand">
+    <img src="escudo-unp.png" alt="Escudo UNP" onerror="this.style.display='none';document.getElementById('seal-fallback').style.display='grid'">
+    <span id="seal-fallback" class="seal-fallback">UNP</span>
+    <div><b>UNIVERSIDAD NACIONAL<br>DE PIURA</b><small>INGENIERÍA ELECTRÓNICA</small></div>
+  </div>
+  <div class="side-head">PLATAFORMA DE COMUNICACIONES</div>
+  <nav id="nav">
+    <a href="#inicio" data-page="inicio">⌂ <span>Inicio</span></a>
+    <a href="#arquitectura" data-page="arquitectura">▦ <span>Arquitectura</span></a>
+    <a href="#monitor" data-page="monitor">◉ <span>Monitor en vivo</span></a>
+    <a href="#analisis" data-page="analisis">∿ <span>Análisis BER / EVM</span></a>
+    <a href="#laboratorio" data-page="laboratorio">◈ <span>Laboratorio virtual</span></a>
+    <a href="#resultados" data-page="resultados">▤ <span>Resultados</span></a>
+    <a href="#proyecto" data-page="proyecto">ⓘ <span>Acerca del proyecto</span></a>
+  </nav>
+  <div class="side-bottom"><span class="light" id="side-light"></span> OFDM LAB · VI CICLO<br><small id="sidebar-mode">Configuración pendiente</small></div>
+</aside>
+
+<main class="main">
+<header class="top"><span>LABORATORIO DE COMUNICACIONES / <b id="crumb">Inicio</b></span><span id="connect-badge" class="pill">SIN CONFIGURAR</span></header>
+
+<!-- ============================== INICIO ============================== -->
+<section class="page" data-page="inicio">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">UNIVERSIDAD NACIONAL DE PIURA · VI CICLO</div>
+      <h1>Comunicación digital <span>OFDM</span> con modulación <span>16-QAM</span></h1>
+      <p>Sistema de comunicación digital completo: una señal analógica se muestrea, se cuantiza y se codifica en PCM en el ESP32-S3, viaja en OFDM 16-QAM por un canal emulado y se reconstruye en el DAC del Arduino UNO R4 WiFi. Se miden la SQNR, la BER y la EVM y se comparan con la teoría.</p>
+      <div class="actions"><a class="primary" href="#monitor">Abrir monitor →</a><a class="secondary" href="#analisis">Ver curvas BER</a><a class="secondary" href="#laboratorio">Laboratorio virtual</a></div>
     </div>
-    <div class="side-head">PLATAFORMA DE COMUNICACIONES</div>
-    <nav id="nav" aria-label="Navegación principal">
-      <a href="#inicio" data-page="inicio">⌂ <span>Inicio</span></a>
-      <a href="#arquitectura" data-page="arquitectura">▦ <span>Arquitectura</span></a>
-      <a href="#monitor" data-page="monitor">◉ <span>Monitor en vivo</span></a>
-      <a href="#resultados" data-page="resultados">▤ <span>Resultados</span></a>
-      <a href="#proyecto" data-page="proyecto">ⓘ <span>Acerca del proyecto</span></a>
-    </nav>
-    <div class="side-bottom"><span class="light" id="side-light"></span> TRABAJO FINAL · UNP<br><small id="sidebar-mode">Verificando sincronización...</small></div>
-  </aside>
+    <div class="hero-orbit"><div class="orbit-inner">OFDM<small>16-QAM</small></div></div>
+  </div>
+  <div class="eyebrow spacing">VISIÓN GENERAL</div>
+  <h2>Entorno de experimentación digital</h2>
+  <div class="cards four">
+    <article class="panel"><div class="tile">∿</div><h3>Fuentes</h3><p>PCM (muestreo + cuantización, SQNR ≈ 6,02·n dB) y texto con codificación Huffman (entropía, longitud media, eficiencia).</p></article>
+    <article class="panel"><div class="tile">▤</div><h3>Modulación</h3><p>BPSK, QPSK, 16-QAM y 64-QAM con código Gray: símbolos vecinos difieren en un solo bit.</p></article>
+    <article class="panel"><div class="tile">≋</div><h3>Multiplexación OFDM</h3><p>IFFT/FFT de 64 puntos, prefijo cíclico de 16 muestras y preámbulo para estimar el canal.</p></article>
+    <article class="panel"><div class="tile">⌇</div><h3>Canal emulado</h3><p>AWGN calibrado en E<sub>b</sub>/N<sub>0</sub>, multitrayecto dentro del CP y eco que excede el CP (ISI). BER contra la teoría.</p></article>
+  </div>
+</section>
 
-  <main class="main">
-    <header class="top"><span>TEORÍA DE COMUNICACIONES II / <b id="crumb">Inicio</b></span><span id="connect-badge" class="pill">VERIFICANDO</span></header>
-
-    <!-- 01 / INICIO -->
-    <section class="page" data-page="inicio">
-      <div class="home-hero">
-        <div class="home-content">
-          <div class="home-kicker"><span class="home-kicker-line"></span> UNIVERSIDAD NACIONAL DE PIURA · TRABAJO FINAL</div>
-          <h1>Sistema de<br>comunicación digital<br><span>OFDM 16-QAM</span></h1>
-          <p class="home-description">Implementación y evaluación experimental de un sistema OFDM con modulación 16-QAM, procesamiento distribuido en un ESP32-S3 y un Arduino UNO R4 WiFi, y análisis de resultados en la nube.</p>
-          <div class="home-chips"><span>OFDM</span><span>16-QAM</span><span>AWGN</span><span>LS / ZF</span></div>
-          <div class="actions"><a class="primary" href="#monitor">Ver monitor <span aria-hidden="true">↗</span></a><a class="secondary" href="#resultados">Explorar resultados</a></div>
-        </div>
-        <div class="home-visual" aria-label="Constelación ideal 16-QAM de referencia">
-          <div class="home-visual-header"><span>CONSTELACIÓN DE REFERENCIA</span><strong>16-QAM</strong></div>
-          <div class="home-constellation"><div class="home-axis home-axis-x"></div><div class="home-axis home-axis-y"></div><div class="home-points" id="home-points"></div><span class="home-label-i">I</span><span class="home-label-q">Q</span></div>
-          <div class="home-visual-footer"><span>Plano complejo I/Q</span><span>16 estados ideales</span></div>
-        </div>
+<!-- =========================== ARQUITECTURA =========================== -->
+<section class="page" data-page="arquitectura">
+  <div class="eyebrow">01 / DISEÑO DIGITAL</div>
+  <h1 class="page-title">Arquitectura del sistema</h1>
+  <p class="lead">Todo el procesamiento OFDM se ejecuta en los microcontroladores. El Wi-Fi/TCP solo transporta las muestras complejas sin errores, por eso el canal se emula en el ESP32-S3, entre el modulador y el envío. El receptor no conoce el canal: lo estima con el preámbulo.</p>
+  <div class="panel">
+    <h2>Cadena de transmisión y recepción</h2>
+    <div class="diagram">
+      <div class="diagram-col"><h4>ESP32-S3 · TX</h4>
+        <div class="node source">00 · Fuente: señal x(t) (seno o ADC GPIO4) o texto</div><div class="down">↓</div>
+        <div class="node source">01 · Muestreo + cuantización + PCM  |  Huffman / ASCII</div><div class="down">↓</div>
+        <div class="node">02 · Mapeo Gray: BPSK, QPSK, 16-QAM o 64-QAM</div><div class="down">↓</div>
+        <div class="node">03 · IFFT 64 + CP 16 + preámbulo</div><div class="down">↓</div>
+        <div class="node channel">04 · Canal emulado h[n] + AWGN</div>
       </div>
-      <div class="home-specs">
-        <div class="home-spec"><small>MODULACIÓN</small><strong>16-QAM</strong><span>4 bits por símbolo</span></div>
-        <div class="home-spec"><small>TRANSFORMADA</small><strong>64 puntos</strong><span>IFFT / FFT</span></div>
-        <div class="home-spec"><small>PREFIJO CÍCLICO</small><strong>16 muestras</strong><span>Por símbolo OFDM</span></div>
-        <div class="home-spec"><small>CANAL EMULADO</small><strong>AWGN / Multi</strong><span>Evaluación de BER y EVM</span></div>
+      <div class="diagram-center"><b>Wi-Fi / TCP</b><span>Hasta 5 528 bytes: r(t) con 4 muestras por T<br>(int16) + FNV-1a</span><b>→</b><span>ACK binario 952 bytes<br>(bits decididos, EVM, constelación, ojo)</span><b>←</b><hr><b>HTTPS</b><span>Supabase → GitHub Pages</span><hr><span>Para medir la BER con precisión, la fuente puede cambiarse a bits PRBS conocidos por ambos extremos.</span></div>
+      <div class="diagram-col"><h4>UNO R4 WiFi · RX</h4>
+        <div class="node">05 · Verificación FNV-1a</div><div class="down">↓</div>
+        <div class="node">06 · Quitar CP + FFT 64</div><div class="down">↓</div>
+        <div class="node">07 · Estimación LS + ecualizador ZF</div><div class="down">↓</div>
+        <div class="node">08 · Decisión (BPSK…64-QAM) → bits · EVM</div><div class="down">↓</div>
+        <div class="node source">09 · Decodificación PCM + DAC (A0)  |  texto Huffman</div>
       </div>
-      <div class="home-intro"><div class="eyebrow">VISIÓN DEL PROYECTO</div><h2>De la modulación digital al análisis experimental</h2><p>El transmisor genera muestras OFDM y aplica condiciones de canal controladas. El receptor recupera la información y devuelve métricas de desempeño. La plataforma permite observar las mediciones publicadas en Supabase y compararlas entre escenarios.</p></div>
-      <div class="cards three">
-        <article class="panel"><div class="tile">◈</div><h3>Transmisión OFDM</h3><p>Mapeo Gray 16-QAM, IFFT y prefijo cíclico.</p></article>
-        <article class="panel"><div class="tile">≋</div><h3>Evaluación del canal</h3><p>Ruido AWGN, multitrayecto, estimación LS y ecualización ZF.</p></article>
-        <article class="panel"><div class="tile">▥</div><h3>Análisis experimental</h3><p>BER, SER, EVM, constelaciones y registros de medición.</p></article>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Modelo de sistema de comunicación digital banda base</h2>
+    <p>Cada bloque del modelo visto en clase y dónde está implementado. Sistema equivalente: <b>P(f) = H<sub>T</sub>(f)·H<sub>C</sub>(f)·H<sub>R</sub>(f)</b>.</p>
+    <div class="bb">
+      <div class="bb-blk"><b>{x<sub>k</sub>}</b><span>OFDM: muestras de la IFFT<br>MONO: símbolos 16-QAM</span></div><i class="bb-ar">→</i>
+      <div class="bb-blk tx"><b>Filtro TX h<sub>T</sub>(t)</b><span>Raíz de coseno alzado, α = 0,35, 49 coef., 4 muestras por T · <code>transmisor.h</code> (ESP32)</span></div><i class="bb-ar">→</i>
+      <div class="bb-blk ch"><b>Canal h<sub>C</sub>(t)</b><span>Ideal, multitrayecto o eco &gt; CP · <code>canal.h</code> (ESP32)</span></div><i class="bb-ar">⊕ n(t)</i>
+      <div class="bb-blk rx"><b>Filtro RX h<sub>R</sub>(t)</b><span>Filtro acoplado h<sub>R</sub>(t) = h<sub>T</sub>(−t) · <code>receptor.h</code> (UNO R4)</span></div><i class="bb-ar">→</i>
+      <div class="bb-blk"><b>t = kT + τ</b><span>Muestreador; τ = error de sincronismo (UNO R4)</span></div><i class="bb-ar">→</i>
+      <div class="bb-blk det"><b>Detector → {x̂<sub>k</sub>}</b><span>OFDM: FFT + LS/ZF + decisión<br>MONO: decisión 16-QAM</span></div>
+    </div>
+    <div class="cards two">
+      <article class="panel inner">
+        <div class="panel-head"><h3>Respuestas en frecuencia</h3><span class="tag" id="pf-tag">α = 0,35</span></div>
+        <p>H<sub>T</sub> = H<sub>R</sub> = √(coseno alzado). Su producto P(f) es el coseno alzado completo, con ancho de banda B = (1 + α)/2T.</p>
+        <canvas id="pf" width="640" height="320" aria-label="Respuestas en frecuencia de los filtros"></canvas>
+        <div class="legend"><span><i class="sw line" style="background:var(--s2)"></i>|H<sub>T</sub>(f)| = |H<sub>R</sub>(f)|</span><span><i class="sw line" style="background:var(--s1)"></i>P(f) = H<sub>T</sub>·H<sub>R</sub> (canal ideal)</span><span><i class="sw dash"></i>Nyquist 1/2T</span><span><i class="sw dot" style="border-top-color:#7f95ad"></i>Ancho de banda B = (1 + α)/2T</span></div>
+      </article>
+      <article class="panel inner">
+        <div class="panel-head"><h3>Pulso p(t) y criterio de Nyquist</h3><span class="tag">ISI CERO</span></div>
+        <p>El coseno alzado vale 0 en t = kT (k ≠ 0): no hay ISI. La raíz sola (h<sub>T</sub>) no cruza por cero; por eso hace falta el filtro RX.</p>
+        <canvas id="pt" width="640" height="320" aria-label="Pulso equivalente p(t)"></canvas>
+        <div class="legend"><span><i class="sw line" style="background:var(--s1)"></i>p(t) coseno alzado</span><span><i class="sw line" style="background:var(--s2)"></i>h<sub>T</sub>(t) raíz (sin filtro RX)</span><span><i class="sw" style="background:var(--s1)"></i>Valor en t = kT</span></div>
+      </article>
+    </div>
+  </div>
+
+  <div class="cards two">
+    <article class="panel">
+      <h2>Parámetros de capa física</h2>
+      <table class="params"><tbody>
+        <tr><td>Señal de prueba</td><td>x(t) = 0,55·sen(2π·50t) + 0,35·sen(2π·120t + 0,7) · f<sub>max</sub> = 120 Hz</td></tr>
+        <tr><td>Muestreo</td><td>f<sub>s</sub> = 1 000 Hz por defecto (Nyquist: f<sub>s</sub> &gt; 240 Hz)</td></tr>
+        <tr><td>Cuantización y codificación</td><td>Uniforme, n = 8 bits (L = 256 niveles, Δ = 2/256) · PCM binario natural · 96 muestras por trama</td></tr>
+        <tr><td>Conversores</td><td>ADC de 12 bits del ESP32-S3 (GPIO4) · DAC de 12 bits del UNO R4 (A0)</td></tr>
+        <tr><td>Modulaciones</td><td>BPSK (1 bit), QPSK (2), 16-QAM (4, por defecto) y 64-QAM (6), mapeo Gray y E<sub>s</sub> = 1 · 192 símbolos por trama</td></tr>
+        <tr><td>Fuente de texto</td><td>Hasta 48 caracteres en ASCII de 8 bits o con Huffman canónico; la tabla (carácter + longitud) viaja en la trama</td></tr>
+        <tr><td>Formación de pulsos</td><td>Raíz de coseno alzado en TX y RX, α = 0,35, abarca ±6T (49 coeficientes), L = 4 muestras por T</td></tr>
+        <tr><td>Tamaño de FFT (N)</td><td>64 subportadoras</td></tr>
+        <tr><td>Prefijo cíclico</td><td>16 muestras (20 % de sobrecarga)</td></tr>
+        <tr><td>Estructura de trama</td><td>1 preámbulo BPSK + 3 símbolos de datos</td></tr>
+        <tr><td>Bits por trama</td><td>192 símbolos × k bits (BPSK 192, QPSK 384, 16-QAM 768, 64-QAM 1 152)</td></tr>
+        <tr><td>Normalización</td><td>E<sub>s</sub> = E|X[k]|² = 1 (÷√2 en QPSK, ÷√10 en 16-QAM, ÷√42 en 64-QAM)</td></tr>
+        <tr><td>Equivalente IEEE 802.11a/g (f<sub>s</sub> = 20 MHz)</td><td>Δf = 312,5 kHz · T<sub>u</sub> = 3,2 µs · T<sub>CP</sub> = 0,8 µs · T<sub>OFDM</sub> = 4 µs</td></tr>
+        <tr><td>Tasa bruta equivalente</td><td>64 × 4 bits / 4 µs = 64 Mbit/s (sin codificación)</td></tr>
+      </tbody></table>
+    </article>
+    <article class="panel">
+      <h2>Ecuaciones del modelo</h2>
+      <div class="eqs">
+        <p><b>Muestreo:</b> x[n] = x(n·T<sub>s</sub>), con f<sub>s</sub> = 1/T<sub>s</sub> ≥ 2·f<sub>max</sub></p>
+        <p><b>Cuantización:</b> Δ = 2/2<sup>n</sup>,  SQNR = 10·log<sub>10</sub>(3·P<sub>x</sub>) + 6,02·n dB</p>
+        <p><b>PCM con errores:</b> SNR = 3·P<sub>x</sub>·4<sup>n</sup> / (1 + 4·P<sub>b</sub>·(4<sup>n</sup> − 1))</p>
+        <p><b>Nyquist (ISI cero):</b> p(kT) = 1 si k = 0 y 0 si k ≠ 0  ⇔  Σ P(f − m/T) = T</p>
+        <p><b>Coseno alzado:</b> B = (1 + α)/2T;  filtro acoplado: SNR máxima = 2E<sub>s</sub>/N<sub>0</sub> en t = kT</p>
+        <p><b>IFFT (TX):</b> x[n] = (1/N) Σ<sub>k</sub> X[k]·e<sup>j2πkn/N</sup></p>
+        <p><b>Canal:</b> y[n] = Σ<sub>l</sub> h[l]·x[n−d<sub>l</sub>] + w[n]</p>
+        <p><b>Con CP ≥ retardo máximo:</b> Y[k] = H[k]·X[k] + W[k]</p>
+        <p><b>Estimación LS:</b> Ĥ[k] = Y<sub>p</sub>[k] / P[k]   <b>ZF:</b> Ŝ[k] = Y[k] / Ĥ[k]</p>
+        <p><b>Ruido:</b> σ² = (E<sub>s</sub>/N) / (E<sub>s</sub>/N<sub>0</sub>), con E<sub>s</sub>/N<sub>0</sub> = k·E<sub>b</sub>/N<sub>0</sub> (16-QAM: k = 4)</p>
+        <p><b>BER 16-QAM:</b> P<sub>b</sub> ≈ (3/8)·erfc(√(0,4·E<sub>b</sub>/N<sub>0</sub>))</p>
+        <p><b>EVM:</b> √(Σ|Ŝ−S|² / Σ|S|²) ≈ 1/√(E<sub>s</sub>/N<sub>0</sub>)</p>
+        <p><b>PAPR:</b> max|x[n]|² / E|x[n]|²</p>
       </div>
-    </section>
+    </article>
+  </div>
 
-    <!-- 02 / ARQUITECTURA -->
-    <section class="page" data-page="arquitectura">
-      <div class="eyebrow">02 / ARQUITECTURA</div><h1 class="page-title">Arquitectura del sistema</h1>
-      <p class="lead">El algoritmo OFDM procesa muestras digitales; el enlace físico entre placas utiliza Wi-Fi/TCP. El ruido AWGN y los efectos multitrayecto se emulan en el transmisor y no constituyen una radio OFDM independiente.</p>
-      <div class="panel"><h2>Cadena de transmisión y recepción</h2><div class="diagram">
-        <div class="diagram-col"><h4>ESP32-S3 · TRANSMISOR</h4><div class="node">01 · Generación de bits y preámbulo</div><div class="down">↓</div><div class="node">02 · Mapeo Gray 16-QAM</div><div class="down">↓</div><div class="node">03 · IFFT + prefijo cíclico</div></div>
-        <div class="diagram-center"><b>CANAL EMULADO</b><span>Ideal · AWGN · Multitrayecto · ISI</span><b>↓</b><hr><b>Wi-Fi / TCP</b><span>Transporte de muestras complejas</span><b>→</b><hr><b>HTTPS</b><span>ESP32-S3 → Supabase → Página web</span></div>
-        <div class="diagram-col"><h4>UNO R4 WiFi · RECEPTOR</h4><div class="node">04 · Recepción e integridad de trama</div><div class="down">↓</div><div class="node">05 · Retiro de CP + FFT</div><div class="down">↓</div><div class="node">06 · LS / ZF + demapeo + BER / EVM</div></div>
-      </div></div>
-      <div class="cards three"><article class="panel"><div class="mini">MODULACIÓN</div><h2>16-QAM</h2><p>4 bits por símbolo, mapeo Gray.</p></article><article class="panel"><div class="mini">TRANSFORMADA</div><h2>64 puntos</h2><p>IFFT/FFT de cada símbolo OFDM.</p></article><article class="panel"><div class="mini">PREFIJO CÍCLICO</div><h2>16 muestras</h2><p>80 muestras por símbolo OFDM, incluido CP.</p></article></div>
-      <div class="panel"><h2>Alcance de la prueba</h2><p>El firmware actual procesa <strong>768 bits de datos por trama</strong> y registra métricas por escenario. La BER de la señal OFDM emulada es distinta de la integridad de las tramas transportadas por Wi-Fi/TCP.</p></div>
-    </section>
+  <div class="cards two">
+    <article class="panel">
+      <div class="panel-head"><h3>Respuesta al impulso vs. prefijo cíclico</h3></div>
+      <p>Si todos los ecos caen dentro del CP (zona sombreada), la convolución es circular y no hay ISI.</p>
+      <canvas id="taps" width="640" height="300" aria-label="Respuesta al impulso de los canales emulados"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Multitrayecto (retardo máx. 7)</span><span><i class="sw sq" style="background:var(--s3)"></i>Eco ISI (retardo 22 &gt; CP)</span><span><i class="sw band"></i>Prefijo cíclico (16 muestras)</span></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h3>Canal multitrayecto en frecuencia |H[k]|</h3></div>
+      <p>Selectivo en frecuencia: cada subportadora ve una ganancia distinta. El ZF la compensa, pero amplifica el ruido en los nulos.</p>
+      <canvas id="hfreq" width="640" height="300" aria-label="Magnitud de la respuesta en frecuencia del canal multitrayecto"></canvas>
+    </article>
+  </div>
+</section>
 
-    <!-- 03 / MONITOR -->
-    <section class="page" data-page="monitor">
-      <div class="page-head"><div><div class="eyebrow">03 / INSTRUMENTACIÓN</div><h1 class="page-title">Monitor de transmisión</h1><p class="lead">Última medición registrada en la nube. Las etiquetas indican la actualización de datos, no una conexión física continua del receptor.</p></div><button id="refresh" class="primary" type="button">↻ Actualizar</button></div>
-      <div id="notice" class="notice">Verificando disponibilidad de mediciones...</div>
-      <div class="scenario-strip"><span>ESCENARIO ACTUAL</span><strong id="scenario">—</strong><span>EB/N0 CONFIGURADO</span><strong id="ebn0">—</strong></div>
-      <div class="cards four" id="stats">
-        <article class="panel metric"><div class="mini">ÚLTIMA TRAMA</div><strong id="seq">—</strong><small>Secuencia registrada</small></article>
-        <article class="panel metric"><div class="mini">TRAMAS VÁLIDAS</div><strong id="valid">—</strong><small>Verificación de integridad</small></article>
-        <article class="panel metric"><div class="mini">TRAMAS INVÁLIDAS</div><strong id="invalid">—</strong><small>Recepción TCP</small></article>
-        <article class="panel metric"><div class="mini">BER DEL ESCENARIO</div><strong id="ber">—</strong><small>Bits erróneos / evaluados</small></article>
+<!-- ============================== MONITOR ============================= -->
+<section class="page" data-page="monitor">
+  <div class="page-head">
+    <div><div class="eyebrow">02 / INSTRUMENTACIÓN</div><h1 class="page-title">Monitor de transmisión</h1><p class="lead">Última medición publicada por el ESP32-S3. Los datos nunca se inventan: si no hay registros, se indica.</p></div>
+    <button id="refresh" class="primary">↻ Actualizar</button>
+  </div>
+  <div id="notice" class="notice">Configura la conexión con Supabase en app.js.</div>
+
+  <div class="panel scenario">
+    <div><div class="mini">ESCENARIO ACTUAL</div><strong id="esc-label">—</strong><small id="esc-code">—</small></div>
+    <div><div class="mini">E<sub>b</sub>/N<sub>0</sub> CONFIGURADA</div><strong id="esc-eb">—</strong><small id="esc-es">—</small></div>
+    <div><div class="mini">BER TEÓRICA</div><strong id="esc-bert">—</strong><small>Mapeo Gray, filtro acoplado</small></div>
+    <div><div class="mini">E<sub>b</sub>/N<sub>0</sub> ESTIMADA POR EVM</div><strong id="esc-ebest">—</strong><small>E<sub>s</sub>/N<sub>0</sub> ≈ 1/EVM²</small></div>
+  </div>
+
+  <div class="cards four" id="stats">
+    <article class="panel metric"><div class="mini">ÚLTIMA TRAMA</div><strong id="seq">—</strong><small>Número de secuencia</small></article>
+    <article class="panel metric"><div class="mini">TRAMAS VÁLIDAS</div><strong id="valid">—</strong><small>FNV-1a correcta (total RX)</small></article>
+    <article class="panel metric"><div class="mini">TRAMAS INVÁLIDAS</div><strong id="invalid">—</strong><small>Corruptas o incompletas</small></article>
+    <article class="panel metric"><div class="mini">BER DEL ESCENARIO</div><strong id="ber">—</strong><small id="ber-sub">Errores / bits evaluados</small></article>
+  </div>
+
+  <div class="cards two">
+    <article class="panel" id="sig-panel" hidden>
+      <div class="panel-head"><h3>Fuente PCM: original vs. reconstruida</h3><span class="tag" id="sig-tag">SIN DATOS</span></div>
+      <p id="sig-sub">64 muestras: señal muestreada en el ESP32-S3 y señal decodificada por el UNO R4</p>
+      <canvas id="senal" width="640" height="420" aria-label="Señal original y reconstruida"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>x[n] original (muestreada)</span><span><i class="sw line" style="background:var(--s2)"></i>x̂[n] reconstruida en el RX</span><span><i class="sw x"></i>Muestra dañada por error de bit</span></div>
+    </article>
+    <article class="panel" id="txt-panel" hidden>
+      <div class="panel-head"><h3>Fuente de texto: enviado y recibido</h3><span class="tag" id="txt-tag">SIN DATOS</span></div>
+      <p id="txt-sub">Mensaje codificado en el ESP32-S3 y decodificado por el UNO R4</p>
+      <div class="msg"><div class="mini">ENVIADO (ESP32-S3)</div><div id="txt-tx" class="mono">—</div></div>
+      <div class="msg"><div class="mini">RECIBIDO Y DECODIFICADO (UNO R4)</div><div id="txt-rx" class="mono">—</div></div>
+      <div class="kpis">
+        <div><span class="mini">ENTROPÍA H</span><b id="txt-H">—</b><small>bit/carácter</small></div>
+        <div><span class="mini">LONGITUD MEDIA L̄</span><b id="txt-L">—</b><small>bit/carácter (Huffman)</small></div>
+        <div><span class="mini">EFICIENCIA η = H/L̄</span><b id="txt-eta">—</b><small>del código</small></div>
+        <div><span class="mini">BITS DEL MENSAJE</span><b id="txt-bits">—</b><small id="txt-bits-sub">—</small></div>
+      </div>
+      <div class="table-scroll huf"><table><thead><tr><th>Carácter</th><th>Veces</th><th>p</th><th>−log₂p</th><th>Código</th><th>Bits</th></tr></thead><tbody id="huf-table"></tbody></table></div>
+    </article>
+    <article class="panel" id="qam-panel">
+      <div class="panel-head"><h3>Constelación recibida</h3><span class="tag" id="qam-tag">SIN DATOS</span></div>
+      <p id="qam-sub">64 símbolos del primer símbolo de datos, después de la FFT y la ecualización</p>
+      <canvas id="qam" width="640" height="420" aria-label="Constelación QAM recibida"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Decisión correcta</span><span><i class="sw x"></i>Decisión errónea (con vector de error)</span><span><i class="sw hollow"></i>Símbolo ideal</span><span><i class="sw dash"></i>Umbral de decisión</span></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h3 id="wave-title">Señal OFDM en banda base</h3><span class="tag" id="wave-tag">SIN DATOS</span></div>
+      <p id="wave-sub">Primer símbolo de datos a la salida de la IFFT, antes del canal</p>
+      <canvas id="wave" width="640" height="420" aria-label="Señal OFDM en el tiempo"></canvas>
+      <div class="legend" id="wave-legend"><span><i class="sw line" style="background:var(--s1)"></i>I (parte real)</span><span><i class="sw line" style="background:var(--s2)"></i>Q (parte imaginaria)</span><span><i class="sw band"></i>Prefijo cíclico</span></div>
+    </article>
+  </div>
+
+  <div class="cards four">
+    <article class="panel metric"><div class="mini">EVM RMS DEL ESCENARIO</div><strong id="evm">—</strong><small id="evm-sub">Error de constelación</small></article>
+    <article class="panel metric"><div class="mini">BITS EVALUADOS</div><strong id="bits">—</strong><small>192 símbolos × k bits por trama</small></article>
+    <article class="panel metric"><div class="mini">PAPR DEL SÍMBOLO</div><strong id="papr">—</strong><small>max|x|² / media|x|²</small></article>
+    <article class="panel metric"><div class="mini">ÚLTIMA ACTUALIZACIÓN</div><strong id="time" class="smaller">—</strong><small>Hora del servidor</small></article>
+  </div>
+
+  <div id="pcm-view" hidden>
+    <div class="eyebrow spacing">FUENTE DIGITAL · MUESTREO Y CUANTIZACIÓN</div>
+    <div class="cards four">
+      <article class="panel metric"><div class="mini">MUESTREO</div><strong id="pcm-fs">—</strong><small id="pcm-nyq">—</small></article>
+      <article class="panel metric"><div class="mini">CUANTIZACIÓN</div><strong id="pcm-n">—</strong><small id="pcm-L">—</small></article>
+      <article class="panel metric"><div class="mini">SQNR TEÓRICA</div><strong id="pcm-sqnr">—</strong><small>10·log(3P<sub>x</sub>) + 6,02·n</small></article>
+      <article class="panel metric"><div class="mini">SNR DE LA SEÑAL RECONSTRUIDA</div><strong id="pcm-snr">—</strong><small id="pcm-snr-sub">Medida con 64 muestras</small></article>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Espectro de la señal muestreada</h3><span class="tag" id="spec-tag">—</span></div>
+      <p id="spec-sub">|X(f)| de las 64 muestras originales (ventana de Hann). Las líneas punteadas marcan los tonos de 50 y 120 Hz.</p>
+      <canvas id="espectro" width="1100" height="320" aria-label="Espectro de la señal muestreada"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ANÁLISIS ============================ -->
+<section class="page" data-page="analisis">
+  <div class="eyebrow">03 / ANÁLISIS</div>
+  <h1 class="page-title">Fuente PCM, BER y EVM</h1>
+  <p class="lead">Cada punto es el registro con más bits evaluados de ese escenario. Las líneas discontinuas son la teoría calculada en el navegador.</p>
+
+  <div class="cards two">
+    <article class="panel">
+      <div class="panel-head"><h3>SQNR vs. bits por muestra</h3><span class="tag" id="sqnr-tag">SIN DATOS</span></div>
+      <p>Cada bit adicional del cuantizador suma ≈ 6,02 dB. Cuando el canal introduce errores de bit, la SNR de la señal reconstruida cae muy por debajo de la recta.</p>
+      <canvas id="sqnrcurve" width="640" height="380" aria-label="SQNR contra número de bits"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Sin canal (solo cuantización)</span><span><i class="sw tri" style="background:var(--s3)"></i>Con canal AWGN (errores de bit)</span><span><i class="sw dash"></i>Teoría 10·log(3P<sub>x</sub>) + 6,02·n</span></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h3>Escenarios con fuente PCM</h3></div>
+      <p>SNR de la señal reconstruida, medida sobre las 64 muestras del último registro de cada escenario.</p>
+      <div class="table-scroll"><table><thead><tr><th>Escenario</th><th>n</th><th>f<sub>s</sub></th><th>BER canal</th><th>SNR medida</th><th>SNR teórica</th></tr></thead><tbody id="pcmtable"><tr><td colspan="6">Sin datos todavía</td></tr></tbody></table></div>
+      <p class="footnote">SNR teórica = 3·P<sub>x</sub>·4<sup>n</sup> / (1 + 4·P<sub>b</sub>·(4<sup>n</sup> − 1)), con la P<sub>b</sub> medida del escenario.</p>
+    </article>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>BER por modulación (OFDM, AWGN, CSI perfecta)</h3><span class="tag" id="mod-tag">SIN DATOS</span></div>
+    <p>A más bits por símbolo, más eficiencia espectral pero más E<sub>b</sub>/N<sub>0</sub> para la misma BER. BPSK y QPSK tienen la misma BER por bit.</p>
+    <canvas id="modcurve" width="1100" height="420" aria-label="BER contra Eb/N0 para cada modulación"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--s1)"></i>BPSK</span>
+      <span><i class="sw sq" style="background:var(--s2)"></i>QPSK</span>
+      <span><i class="sw tri" style="background:var(--s3)"></i>16-QAM</span>
+      <span><i class="sw tridown"></i>64-QAM</span>
+      <span><i class="sw dash"></i>Teoría (mismo color de cada serie)</span>
+    </div>
+    <div class="table-scroll"><table><thead><tr><th>Modulación</th><th>Bits por símbolo k</th><th>Eficiencia OFDM k·64/80</th><th>E<sub>b</sub>/N<sub>0</sub> para BER = 10⁻³ (teoría)</th><th>Puntos medidos</th></tr></thead><tbody id="modtable"></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>BER vs. E<sub>b</sub>/N<sub>0</sub> (16-QAM: canal y receptor)</h3><span class="tag" id="ber-tag">SIN DATOS</span></div>
+    <p>Escala logarítmica. Un punto hueco indica 0 errores y se dibuja en su cota 1/bits.</p>
+    <canvas id="bercurve" width="1100" height="470" aria-label="Curva BER contra Eb/N0"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--s1)"></i>AWGN · CSI perfecta</span>
+      <span><i class="sw sq" style="background:var(--s2)"></i>AWGN · estimación LS + ZF</span>
+      <span><i class="sw tri" style="background:var(--s3)"></i>Multitrayecto · LS + ZF</span>
+      <span><i class="sw tridown"></i>Monoportadora (coseno alzado) · AWGN</span>
+      <span><i class="sw dia"></i>Multitrayecto sin ecualizar</span>
+      <span><i class="sw dash"></i>Teoría (mismo color de cada serie)</span>
+      <span><i class="sw dot"></i>Piso por ISI (eco &gt; CP)</span>
+    </div>
+  </div>
+
+  <div class="cards two">
+    <article class="panel">
+      <div class="panel-head"><h3>EVM vs. E<sub>b</sub>/N<sub>0</sub></h3><span class="tag" id="evm-tag">SIN DATOS</span></div>
+      <p>EVM en dB = 20·log<sub>10</sub>(EVM). La teoría con CSI perfecta es la recta EVM<sub>dB</sub> = −(E<sub>b</sub>/N<sub>0</sub> + 6,02 dB).</p>
+      <canvas id="evmcurve" width="640" height="380" aria-label="EVM contra Eb/N0"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>AWGN · CSI</span><span><i class="sw sq" style="background:var(--s2)"></i>AWGN · LS</span><span><i class="sw tri" style="background:var(--s3)"></i>Multitrayecto · LS</span><span><i class="sw dash"></i>Teoría CSI</span></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h3>CCDF del PAPR</h3><span class="tag">SIMULACIÓN</span></div>
+      <p>P(PAPR &gt; γ) de 3 000 símbolos generados en el navegador con el mismo generador y mapeo que el ESP32-S3, sin sobremuestreo.</p>
+      <canvas id="ccdf" width="640" height="380" aria-label="CCDF del PAPR"></canvas>
+      <div class="legend"><span><i class="sw line" style="background:var(--s1)"></i>Símbolos 16-QAM del TX</span><span><i class="sw dash"></i>Teoría 1 − (1 − e<sup>−γ</sup>)<sup>N</sup></span></div>
+    </article>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Formación de pulsos, ISI y sincronismo</h3><span class="tag" id="pulso-tag">SIN DATOS</span></div>
+    <p>Todos a E<sub>b</sub>/N<sub>0</sub> = 10 dB (multitrayecto a 20 dB). Teoría con filtro acoplado y muestreo en t = kT: BER = 1,75×10⁻³.</p>
+    <div class="table-scroll"><table><thead><tr><th>Escenario</th><th>BER medida</th><th>EVM (%)</th><th>Qué demuestra</th></tr></thead><tbody id="pulsotable"><tr><td colspan="4">Sin datos todavía</td></tr></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Resumen por escenario</h3><button id="csv2" class="secondary">↓ Exportar CSV</button></div>
+    <div class="table-scroll"><table><thead><tr><th>Escenario</th><th>E<sub>b</sub>/N<sub>0</sub></th><th>Bits</th><th>Errores</th><th>BER medida</th><th>BER teórica</th><th>EVM (%)</th><th>EVM teórica (%)</th></tr></thead><tbody id="summary"><tr><td colspan="8">Sin datos todavía</td></tr></tbody></table></div>
+    <p class="footnote">Teoría LS ≈ curva con CSI desplazada 3 dB: la estimación con un solo preámbulo duplica la varianza del ruido efectivo. Teoría multitrayecto = promedio sobre las 64 subportadoras de la BER AWGN con SNR<sub>k</sub> = |H[k]|²·E<sub>s</sub>/N<sub>0</sub>.</p>
+  </div>
+</section>
+
+<!-- ======================= LABORATORIO VIRTUAL ======================== -->
+<section class="page" data-page="laboratorio">
+  <div class="eyebrow">04 / LABORATORIO VIRTUAL</div>
+  <h1 class="page-title">Laboratorio virtual del modelo banda base</h1>
+  <p class="lead">Mueve los controles y mira el efecto al instante. Es una <b>simulación en el navegador</b> con los mismos algoritmos de las placas (mapeo Gray, raíz de coseno alzado, filtro acoplado y muestreo en t = kT + τ). No son mediciones: las mediciones reales están en Monitor y Análisis.</p>
+  <div class="lab">
+    <aside class="panel lab-ctl">
+      <label>Modulación<select id="lab-mod"><option value="BPSK">BPSK</option><option value="QPSK">QPSK</option><option value="16QAM" selected>16-QAM</option><option value="64QAM">64-QAM</option></select></label>
+      <label>E<sub>b</sub>/N<sub>0</sub> <b id="lab-eb-v"></b><input type="range" id="lab-eb" min="0" max="30" step="0.5" value="14"></label>
+      <label>Factor de caída α <b id="lab-a-v"></b><input type="range" id="lab-a" min="0.05" max="1" step="0.05" value="0.35"></label>
+      <label>Error de muestreo τ <b id="lab-tau-v"></b><input type="range" id="lab-tau" min="0" max="0.5" step="0.125" value="0"></label>
+      <label class="chk"><input type="checkbox" id="lab-frx" checked> Filtro RX acoplado</label>
+      <label>Canal h<sub>C</sub>(t)<select id="lab-canal"><option value="awgn">Ideal (solo AWGN)</option><option value="multi">Multitrayecto (ecos en 3T y 7T)</option></select></label>
+      <div class="lab-btns"><button id="lab-pausa" class="secondary">Pausar</button><button id="lab-reset" class="secondary">Reiniciar BER</button></div>
+      <p class="footnote" id="lab-nota">Monoportadora: {x<sub>k</sub>} → h<sub>T</sub> → h<sub>C</sub> → + n(t) → h<sub>R</sub> → t = kT + τ → detector.</p>
+    </aside>
+    <div class="lab-main">
+      <div class="cards four">
+        <article class="panel metric"><div class="mini">BER SIMULADA</div><strong id="lab-ber">—</strong><small id="lab-ber-sub">—</small></article>
+        <article class="panel metric"><div class="mini">BER TEÓRICA</div><strong id="lab-bert">—</strong><small id="lab-bert-sub">Filtro acoplado, sin ISI</small></article>
+        <article class="panel metric"><div class="mini">EVM</div><strong id="lab-evm">—</strong><small id="lab-evm-sub">—</small></article>
+        <article class="panel metric"><div class="mini">ANCHO DE BANDA</div><strong id="lab-bw">—</strong><small>B = (1 + α)/2T</small></article>
       </div>
       <div class="cards two">
-        <article class="panel"><div class="panel-head"><h3>Constelación 16-QAM recibida</h3><span class="tag" id="qam-tag">SIN DATOS</span></div><p>Símbolos recuperados tras FFT y procesamiento de recepción.</p><canvas id="qam" width="640" height="360" aria-label="Constelación 16-QAM"></canvas></article>
-        <article class="panel"><div class="panel-head"><h3>Señal OFDM en banda base</h3><span class="tag" id="wave-tag">SIN DATOS</span></div><p>Componente real de las muestras IFFT transmitidas.</p><canvas id="wave" width="640" height="360" aria-label="Señal OFDM"></canvas></article>
+        <article class="panel"><div class="panel-head"><h3>Constelación de y<sub>k</sub></h3><span class="tag" id="lab-const-tag">—</span></div>
+          <canvas id="labconst" width="560" height="420" aria-label="Constelación simulada"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Decisión correcta</span><span><i class="sw x"></i>Decisión errónea</span><span><i class="sw dash"></i>Umbral de decisión</span></div></article>
+        <article class="panel"><div class="panel-head"><h3>Diagrama de ojo (componente I)</h3><span class="tag" id="lab-eye-tag">—</span></div>
+          <canvas id="labeye" width="560" height="420" aria-label="Diagrama de ojo simulado"></canvas>
+          <div class="legend"><span><i class="sw line" style="background:var(--s1)"></i>Salida del filtro RX, tramos de 2T</span><span><i class="sw dot"></i>Instante de muestreo kT + τ</span></div></article>
       </div>
-      <div class="cards three">
-        <article class="panel metric"><div class="mini">EVM RMS</div><strong id="evm">—</strong><small>Magnitud del error vectorial</small></article>
-        <article class="panel metric"><div class="mini">BITS DEL ESCENARIO</div><strong id="bits">—</strong><small>Bits utilizados para calcular BER</small></article>
-        <article class="panel metric"><div class="mini">ÚLTIMO REGISTRO</div><strong id="time" class="smaller">—</strong><small>Hora local de publicación</small></article>
-      </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- 04 / RESULTADOS -->
-    <section class="page" data-page="resultados">
-      <div class="eyebrow">04 / ANÁLISIS EXPERIMENTAL</div>
-      <div class="results-heading">
-        <div>
-          <h1 class="page-title">Resultados experimentales</h1>
-          <p class="lead">Comparación de la BER y la EVM frente a Eb/N0, utilizando los registros históricos reales de los escenarios AWGN.</p>
-        </div>
-        <button id="csv" class="secondary" type="button">↓ Exportar CSV</button>
-      </div>
+<!-- ============================ RESULTADOS ============================ -->
+<section class="page" data-page="resultados">
+  <div class="eyebrow">05 / RESULTADOS</div>
+  <h1 class="page-title">Registro de mediciones</h1>
+  <p class="lead">Registros guardados en la nube. Descarga un CSV para el informe y la exposición.</p>
+  <div class="panel">
+    <div class="panel-head"><h3>Últimas mediciones</h3><button id="csv" class="secondary">↓ Exportar CSV</button></div>
+    <div class="table-scroll"><table><thead><tr><th>Fecha UTC</th><th>Escenario</th><th>Trama</th><th>Válidas</th><th>Inválidas</th><th>Bits</th><th>BER</th><th>EVM (%)</th></tr></thead><tbody id="records"><tr><td colspan="8">Sin datos todavía</td></tr></tbody></table></div>
+  </div>
+  <p class="footnote">La BER se mide sobre el canal emulado en banda base, no sobre la capa física Wi-Fi, que entrega las muestras sin errores gracias a su propia codificación y retransmisión. bit_errors y total_bits son acumulados del escenario indicado; las tramas válidas e inválidas son contadores globales del receptor.</p>
+</section>
 
-      <div class="results-status" id="results-data-status" role="status">
-        Consultando el historial de experimentos AWGN...
-      </div>
+<!-- ============================= PROYECTO ============================= -->
+<section class="page" data-page="proyecto">
+  <div class="eyebrow">06 / INFORMACIÓN ACADÉMICA</div>
+  <h1 class="page-title">Acerca del proyecto</h1>
+  <p class="lead">Trabajo académico grupal · Universidad Nacional de Piura</p>
+  <div class="cards two">
+    <article class="panel"><h2>Ficha del proyecto</h2><dl>
+      <dt>Universidad</dt><dd>Universidad Nacional de Piura</dd>
+      <dt>Curso</dt><dd>Teoría de Comunicaciones II</dd>
+      <dt>Docente</dt><dd>Ing. Ibañez Facundo José Ericson</dd>
+      <dt>Ciclo académico</dt><dd>VI ciclo</dd>
+      <dt>Modalidad</dt><dd>Trabajo grupal</dd>
+      <dt>Plataforma</dt><dd>ESP32-S3 + Arduino UNO R4 WiFi</dd></dl></article>
+    <article class="panel"><h2>Objetivo general</h2>
+      <p>Diseñar e implementar un sistema de comunicación digital completo en microcontroladores, desde una fuente analógica muestreada y cuantizada (PCM) hasta su reconstrucción, transmitida con OFDM y 16-QAM, y evaluar su desempeño (SQNR, BER, EVM y PAPR) frente a los modelos teóricos.</p>
+      <h2>Objetivos específicos</h2>
+      <ul class="list">
+        <li>Muestrear una señal analógica respetando el criterio de Nyquist, cuantizarla con n bits y codificarla en PCM.</li>
+        <li>Reconstruir la señal en el receptor con un DAC de 12 bits y medir su SQNR y su SNR.</li>
+        <li>Implementar IFFT/FFT de 64 puntos, prefijo cíclico y mapeo Gray 16-QAM.</li>
+        <li>Emular AWGN calibrado en E<sub>b</sub>/N<sub>0</sub> y un canal multitrayecto selectivo en frecuencia.</li>
+        <li>Estimar el canal por mínimos cuadrados (LS) con un preámbulo y ecualizar con zero-forcing.</li>
+        <li>Demostrar experimentalmente la función del prefijo cíclico (ISI cuando el retardo supera el CP).</li>
+        <li>Publicar las mediciones en la nube y visualizarlas desde cualquier lugar.</li>
+      </ul></article>
+  </div>
+  <div class="panel"><h2>Alcance y limitaciones</h2><p>Las muestras OFDM se transportan por Wi-Fi/TCP, que no introduce errores. Por eso el canal es emulado en banda base y la BER medida corresponde a ese canal, no al canal de RF. La fuente PCM se transmite por bloques de 96 muestras: el enlace es más lento que el tiempo real, así que el DAC reproduce cada bloque a f<sub>s</sub> cuando llega. Se asume sincronización perfecta de tiempo y frecuencia (sin CFO), no se usa codificación de canal y las 64 subportadoras transportan datos (802.11a deja nulas la DC y las bandas de guarda).</p></div>
+  <div class="panel"><b>OFDM LAB · UNP</b><p>Interfaz académica independiente. No es un sitio oficial de la universidad.</p></div>
+</section>
 
-      <div class="results-kpis">
-        <div class="results-kpi">
-          <span>ESCENARIOS AWGN</span>
-          <strong id="awgn-count">—</strong>
-          <small>Combinaciones disponibles</small>
-        </div>
-        <div class="results-kpi">
-          <span>VALORES DE Eb/N0</span>
-          <strong id="ebn0-count">—</strong>
-          <small>Niveles registrados</small>
-        </div>
-        <div class="results-kpi">
-          <span>BITS ANALIZADOS</span>
-          <strong id="tested-count">—</strong>
-          <small>Registros seleccionados por escenario</small>
-        </div>
-      </div>
-
-      <article class="panel results-primary">
-        <div class="results-chart-head">
-          <div>
-            <div class="mini">COMPARACIÓN PRINCIPAL</div>
-            <h2>BER frente a Eb/N0</h2>
-            <p>Probabilidad de error de bit · Escala logarítmica</p>
-          </div>
-          <span class="results-chip">Canal AWGN</span>
-        </div>
-
-        <div class="chart-legend">
-          <span class="legend-entry"><i class="legend-key cyan"></i>CSI perfecta</span>
-          <span class="legend-entry"><i class="legend-key purple"></i>Estimación LS / ZF</span>
-          <span class="legend-entry"><i class="legend-key muted"></i>16-QAM teórica (aprox.)</span>
-        </div>
-
-        <div class="chart-actions">
-          <button class="secondary chart-export" type="button"
-                  data-export="ber-compare"
-                  data-title="BER frente a Eb/N0 · Canal AWGN">
-            ↓ Guardar BER en PNG
-          </button>
-        </div>
-
-        <div class="chart-region">
-          <canvas id="ber-compare" width="1080" height="350" aria-label="Curvas BER frente a Eb/N0"></canvas>
-          <div id="ber-empty" class="chart-empty" hidden>
-            Buscando mediciones AWGN para construir la curva.
-          </div>
-        </div>
-
-        <p class="footnote">
-          Cada punto experimental corresponde al registro con más bits evaluados
-          para ese escenario y Eb/N0, dentro del historial consultado.
-          Los puntos no medidos no se inventan.
-        </p>
-      </article>
-
-      <div class="results-secondary">
-        <article class="panel results-evm">
-          <div class="mini">CALIDAD DE CONSTELACIÓN</div>
-          <h3>EVM frente a Eb/N0</h3>
-          <p>Error vectorial de magnitud en los distintos niveles de ruido.</p>
-
-          <div class="chart-actions">
-            <button class="secondary chart-export" type="button"
-                    data-export="evm-compare"
-                    data-title="EVM frente a Eb/N0 · Canal AWGN">
-              ↓ Guardar EVM en PNG
-            </button>
-          </div>
-
-          <div class="chart-region">
-            <canvas id="evm-compare" width="640" height="300" aria-label="Curvas EVM frente a Eb/N0"></canvas>
-            <div id="evm-empty" class="chart-empty" hidden>
-              No hay niveles AWGN suficientes para dibujar la EVM.
-            </div>
-          </div>
-        </article>
-
-        <article class="panel results-analysis">
-          <div class="mini">LECTURA DE LOS DATOS</div>
-          <h3>Interpretación de resultados</h3>
-          <div class="results-insight" id="results-summary">
-            Consultando el historial para comparar CSI perfecta y LS/ZF.
-          </div>
-          <div class="results-help">
-            <strong>¿Qué estamos comparando?</strong>
-            <p>
-              CSI perfecta supone conocer el canal; LS/ZF estima y ecualiza
-              a partir de las muestras recibidas. Las diferencias corresponden
-              al canal digital emulado, no a la radio física Wi-Fi.
-            </p>
-          </div>
-        </article>
-      </div>
-
-      <article class="panel bits-panel">
-        <div class="results-chart-head">
-          <div>
-            <div class="mini">TRAZABILIDAD DE LOS EXPERIMENTOS</div>
-            <h3>Bits evaluados por escenario</h3>
-            <p>Mediciones seleccionadas para construir las curvas, con errores, BER y EVM.</p>
-          </div>
-          <span class="results-chip" id="bits-scenario-count">Sin mediciones</span>
-        </div>
-
-        <div class="table-scroll">
-          <table class="bits-table">
-            <thead>
-              <tr>
-                <th>Eb/N0</th>
-                <th>Método</th>
-                <th>Tramas equivalentes*</th>
-                <th>Bits evaluados</th>
-                <th>Errores de bit</th>
-                <th>BER</th>
-                <th>EVM (%)</th>
-              </tr>
-            </thead>
-            <tbody id="scenario-bits-body">
-              <tr><td colspan="7">Consultando historial AWGN...</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="footnote">
-          *Tramas equivalentes = bits evaluados / 768.
-          Cada fila corresponde a un único registro seleccionado por nivel y método;
-          no se suman mediciones acumuladas repetidas.
-        </p>
-      </article>
-
-      <article class="panel history-panel">
-        <div class="results-chart-head">
-          <div>
-            <h3>Historial reciente de BER</h3>
-            <p>Seguimiento temporal de las mediciones; cada salto puede representar un cambio de escenario.</p>
-          </div>
-          <button class="secondary chart-export" type="button"
-                  data-export="history"
-                  data-title="Historial reciente de BER">
-            ↓ Guardar historial en PNG
-          </button>
-        </div>
-        <canvas id="history" width="1080" height="250" aria-label="Historial temporal de BER"></canvas>
-      </article>
-
-      <article class="panel">
-        <div class="results-chart-head">
-          <div>
-            <h3>Últimas mediciones</h3>
-            <p>Registros publicados más recientemente en Supabase.</p>
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha UTC</th>
-                <th>Escenario</th>
-                <th>Trama</th>
-                <th>Válidas</th>
-                <th>Inválidas</th>
-                <th>Bits</th>
-                <th>BER</th>
-                <th>EVM (%)</th>
-              </tr>
-            </thead>
-            <tbody id="records">
-              <tr><td colspan="8">Esperando registros...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      <p class="footnote">
-        La BER y la EVM describen el procesamiento de muestras OFDM sometidas
-        a un canal digital emulado. No son mediciones de errores de la capa
-        física Wi-Fi. La exportación CSV incluye los registros AWGN recuperados
-        más el historial reciente, sin duplicados.
-      </p>
-    </section>
-
-    <!-- 05 / PROYECTO -->
-    <section class="page" data-page="proyecto">
-      <div class="eyebrow">05 / INFORMACIÓN ACADÉMICA</div>
-      <h1 class="page-title">Acerca del proyecto</h1>
-      <p class="lead">Trabajo final grupal · Universidad Nacional de Piura</p>
-
-      <div class="cards two">
-        <article class="panel">
-          <h2>Ficha del proyecto</h2>
-          <dl>
-            <dt>Universidad</dt><dd>Universidad Nacional de Piura</dd>
-            <dt>Carrera</dt><dd>Ingeniería Electrónica y Telecomunicaciones</dd>
-            <dt>Curso</dt><dd>Teoría de Comunicaciones II</dd>
-            <dt>Docente</dt><dd>Ing. Ibañez Facundo José Ericson</dd>
-            <dt>Modalidad</dt><dd>Trabajo final grupal</dd>
-            <dt>Plataforma</dt><dd>ESP32-S3 + Arduino UNO R4 WiFi</dd>
-          </dl>
-        </article>
-
-        <article class="panel">
-          <h2>Objetivo general</h2>
-          <p>Diseñar e implementar un sistema de comunicación digital OFDM con modulación 16-QAM mediante procesamiento distribuido en microcontroladores, evaluación de errores y visualización remota de resultados.</p>
-          <h2>Alcance de la implementación</h2>
-          <p>El ESP32-S3 genera las señales y emula condiciones del canal. El UNO R4 WiFi realiza la recepción y recuperación de datos. Las muestras se transportan por Wi-Fi/TCP y las mediciones se publican en Supabase para su consulta desde GitHub Pages.</p>
-        </article>
-      </div>
-
-      <div class="panel">
-        <h2>Integrantes del proyecto</h2>
-        <div class="cards three team-cards">
-          <article class="team-card">
-            <span>01 · INTEGRANTE</span>
-            <h3>Vargas Sarango</h3>
-            <p>Angel Felipe</p>
-          </article>
-          <article class="team-card">
-            <span>02 · INTEGRANTE</span>
-            <h3>Pozo Requena</h3>
-            <p>Benjamin Paolo</p>
-          </article>
-          <article class="team-card">
-            <span>03 · INTEGRANTE</span>
-            <h3>Salazar Sandoval</h3>
-            <p>Franco Adriano</p>
-          </article>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Tecnologías del sistema</h2>
-        <div class="cards three">
-          <article class="tech-card">
-            <div class="mini">TRANSMISIÓN</div>
-            <h3>ESP32-S3</h3>
-            <p>Modulación, OFDM, canal emulado y publicación HTTPS.</p>
-          </article>
-          <article class="tech-card">
-            <div class="mini">RECEPCIÓN</div>
-            <h3>UNO R4 WiFi</h3>
-            <p>FFT, demodulación, estimación de canal y cálculo de métricas.</p>
-          </article>
-          <article class="tech-card">
-            <div class="mini">VISUALIZACIÓN</div>
-            <h3>Supabase + GitHub Pages</h3>
-            <p>Almacenamiento y panel académico accesible por internet.</p>
-          </article>
-        </div>
-      </div>
-
-      <div class="panel project-note">
-        <b>TRABAJO FINAL · UNP</b>
-        <p>Plataforma académica independiente. No es un sitio web oficial de la Universidad Nacional de Piura.</p>
-      </div>
-    </section>
-
-    <footer>OFDM 16-QAM — Teoría de Comunicaciones II · UNP <span>Trabajo final académico · Sitio no oficial</span></footer>
-  </main>
+<footer>OFDM LAB — Teoría de Comunicaciones II · UNP <span>Plataforma académica no oficial</span></footer>
+</main>
 </div>
+<div id="tip" class="tip" role="tooltip"></div>
+<script src="app.js"></script>
 </body>
 </html>
